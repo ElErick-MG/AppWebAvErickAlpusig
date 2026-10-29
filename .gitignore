@@ -7,28 +7,109 @@
 *.userosscache
 *.sln.docstates
 .vscode/
+.idea/
+*.sln.iml
+*.DotSettings.user
+*.userprefs
+_ReSharper*/
+*.VC.db
+*.VC.VC.opendb
+*.svclog
+*.psess
+*.vsp
+*.vspx
+*.sap
 
 # ============================================================
 # Compilacion .NET (binarios y archivos intermedios)
+# Nota: las carpetas bin/obj cubren los artefactos de build;
+# NO se usan patrones globales (*.dll, *.exe, *.pdb) para no
+# excluir archivos legitimos fuera de bin/obj.
 # ============================================================
 [Bb]in/
 [Oo]bj/
-[Dd]ebug/
-[Rr]elease/
-*.dll
-*.pdb
-*.exe
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
 *.cache
+msbuild.log
+msbuild.err
+msbuild.wrn
+*.binlog
+
+# ============================================================
+# Paquetes NuGet (se restauran automaticamente al compilar)
+# La carpeta packages/ NO se sube; packages.config SI.
+# ============================================================
+[Pp]ackages/
+!packages/repositories.config
+*.nupkg
+*.snupkg
+
+# ============================================================
+# Bases de datos locales adjuntas (LocalDB / SQL Express)
+# App_Data se versiona, pero sus archivos .mdf/.ldf no.
+# ============================================================
+App_Data/*.mdf
+App_Data/*.ldf
+App_Data/*.ndf
+App_Data/*.mdb
+App_Data/*.dbml
+
+# ============================================================
+# Publicacion y despliegue
+# ============================================================
+*.publishsettings
+*.pubxml
+*.pubxml.user
+[Pp]ublish/
+
+# ============================================================
+# Pruebas y cobertura
+# ============================================================
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+
+# ============================================================
+# Node / front-end (por si se agrega en el futuro)
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # ============================================================
 # Archivos temporales y del sistema
 # ============================================================
+*.tmp
+*.temp
+*.bak
+*~
+~$*
 *.log
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+.DS_Store
 
 # ============================================================
 # Herramientas de IA locales (memoria interna, no es codigo)
 # ============================================================
 .workbuddy-ai/
+
+# ============================================================
+# NOTA del proyecto:
+# - Proyecto actual: WebAppPoliMusicV3_ASPX_F4.8_NLAYER
+#   (WebAppPoliMusicV3 + BLL.PoliMusicV3 + DAL.PoliMusicV3 +
+#   EntityLayer.PoliMusicV3). Solo se versiona codigo fuente,
+#   csproj, configs y contenido necesario para ejecutar.
+# - NO se versiona: bin/, obj/, packages/, .vs/, *.user,
+#   .workbuddy-ai/ (se restauran o se regeneran al compilar).
+# - El contenido media (WebAppPoliMusicV3/SongFiles/*.mp3,
+#   UserImages/, PlaylistImages/) SI se versiona a peticion del
+#   equipo; no hay reglas que lo excluyan.
+# - Web.config SI se versiona; evitar credenciales de
+#   produccion en el.
+# ============================================================
