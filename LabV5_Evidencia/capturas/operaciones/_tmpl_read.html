@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>READ - __TITLE__</title>
+<style>
+body{font-family:"Segoe UI",Arial,sans-serif;color:#1b2a3a;background:#f4f6f8;margin:24px}
+h1{font-size:22px;margin:0 0 4px;color:#17365d}p.sub{color:#5b6b7c;font-size:13px;margin:0 0 18px}
+.card{background:#fff;border:1px solid #d9e2ea;border-left:6px solid #2f7dd1;border-radius:6px;padding:10px 14px;margin-bottom:10px}
+.line{display:flex;gap:12px;align-items:center;font-size:14px}.method{font-weight:700;min-width:64px;color:#2f7dd1}
+.url{font-family:Consolas,monospace;color:#34495e}.status{margin-left:auto;font-weight:700;padding:2px 8px;border-radius:4px;background:#e8f6ee;color:#1f7a3d}
+.status.err{background:#fdecea;color:#b23b2e}pre{margin:8px 0 0;padding:8px;background:#f7f9fb;border:1px solid #e3e9ef;border-radius:4px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+</style></head><body>
+<h1>READ - __TITLE__</h1><p class="sub">GET /api/songs and GET /api/songs/{id} | BDD_PoliMusic | TBL_SONG</p><div id="out">Ejecutando...</div>
+<script>
+const BASE='__BASE__';const ID=__ID__;const out=document.getElementById('out');let html='';
+function show(method,url,status,res){html+='<div class="card"><div class="line"><span class="method">'+method+'</span><span class="url">'+url+'</span><span class="status '+(status>=400?'err':'')+'">HTTP '+status+'</span></div><pre>'+res.replace(/</g,'&lt;')+'</pre></div>';out.innerHTML=html;}
+(async()=>{try{let r=await fetch(BASE+'/api/songs',{headers:{'Accept':'application/json'}});let all=await r.json();show('GET','/api/songs',r.status,JSON.stringify(all,null,1));r=await fetch(BASE+'/api/songs/'+ID,{headers:{'Accept':'application/json'}});show('GET','/api/songs/'+ID,r.status,await r.text());}catch(e){out.innerHTML='<pre>ERROR: '+e+'</pre>';}})();
+</script></body></html>

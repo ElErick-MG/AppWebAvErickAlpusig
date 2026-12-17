@@ -1,0 +1,33 @@
+@MicroserviceSongControllerV5_HostAddress = http://localhost:5274
+
+### READ - todas las canciones
+GET {{MicroserviceSongControllerV5_HostAddress}}/api/songs
+Accept: application/json
+
+### READ - canción por ID
+GET {{MicroserviceSongControllerV5_HostAddress}}/api/songs/1
+Accept: application/json
+
+### CREATE - nueva canción
+POST {{MicroserviceSongControllerV5_HostAddress}}/api/songs
+Content-Type: application/json
+
+{
+  "songName": "Concierto PoliMusic",
+  "songPath": "~/Content/Songs/ConciertoPoliMusic.mp3",
+  "plays": 0
+}
+
+### UPDATE - modificar la canción creada (tomar el ID de la respuesta del CREATE)
+PUT {{MicroserviceSongControllerV5_HostAddress}}/api/songs/1
+Content-Type: application/json
+
+{
+  "songName": "Concierto PoliMusic (Editada)",
+  "songPath": "~/Content/Songs/ConciertoPoliMusicEditada.mp3",
+  "plays": 5
+}
+
+### DELETE - eliminar la canción
+DELETE {{MicroserviceSongControllerV5_HostAddress}}/api/songs/1
+Accept: application/json

@@ -8,4 +8,6 @@
     <Project Path="EntityLayer.PoliMusicV3/EntityLayer.PoliMusicV3.csproj" Id="e5faa509-11c5-4446-b03c-0f48e6919874" />
     <Project Path="WebAppPoliMusicV3/WebAppPoliMusicV3.csproj" Id="637a2bbf-c645-4704-a144-b19bc3d59f55" />
   </Folder>
+  <Project Path="MicroserviceSongControllerV5/MicroserviceSongControllerV5.csproj" />
+  <Project Path="MicroserviceSongV5/MicroserviceSongV5.csproj" />
 </Solution>

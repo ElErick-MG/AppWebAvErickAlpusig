@@ -1,0 +1,221 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Laboratorio V5 - Microservicios PoliMusic</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b2a3a; font-size: 12px; line-height: 1.45; margin: 0; }
+  h1 { font-size: 24px; margin: 0 0 6px; color: #17365d; }
+  h2 { font-size: 17px; margin: 22px 0 8px; color: #17365d; border-bottom: 2px solid #d6e4f0; padding-bottom: 4px; }
+  h3 { font-size: 13px; margin: 14px 0 6px; color: #2f5597; }
+  p { margin: 5px 0; }
+  .cover { text-align: center; padding: 70px 0 40px; }
+  .cover h1 { font-size: 30px; }
+  .cover .materia { font-size: 16px; color: #5b6b7c; }
+  .cover .datos { margin-top: 40px; text-align: left; display: inline-block; }
+  .page-break { page-break-before: always; }
+  .box { background: #f5f8fb; border: 1px solid #d6e4f0; border-radius: 5px; padding: 10px 12px; }
+  pre { background: #1e2430; color: #e6edf3; padding: 10px 12px; border-radius: 5px; font-size: 10.5px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
+  pre.tree { background: #f7f9fb; color: #1b2a3a; border: 1px solid #dde6ee; }
+  code { font-family: Consolas, monospace; background: #eef2f6; padding: 0 3px; border-radius: 3px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { border: 1px solid #ccd8e3; padding: 5px 8px; text-align: left; }
+  th { background: #eaf1f7; }
+  img { width: 100%; border: 1px solid #ccd8e3; border-radius: 4px; margin: 6px 0; }
+  .caption { font-size: 10.5px; color: #5b6b7c; margin-bottom: 12px; }
+  .ok { color: #1f7a3d; font-weight: 700; }
+  ul { margin: 5px 0 5px 18px; padding: 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Laboratorio V5</h1>
+  <p class="materia">Aplicaciones Web Avanzadas â€” IngenierÃ­a en Software</p>
+  <h2 style="border:none">Microservicios con Minimal API y con Controllers</h2>
+  <div class="box datos">
+    <p><strong>Materia:</strong> Aplicaciones Web Avanzadas</p>
+    <p><strong>Proyecto:</strong> PoliMusic V5 â€” microservicio <em>Song</em></p>
+    <p><strong>Estudiante:</strong> Erick Alpusig</p>
+    <p><strong>Framework:</strong> .NET 10.0 (SDK 10.0.401)</p>
+    <p><strong>Base de datos:</strong> BDD_PoliMusic (tabla TBL_SONG)</p>
+  </div>
+</div>
+
+<div class="page-break"></div>
+<h2>1. Contexto y cadena de conexiÃ³n utilizada</h2>
+<p>Se construyen dos microservicios para la entidad <em>Song</em>: uno con <strong>Minimal API</strong> y otro con <strong>Controllers</strong>. Ambos consumen la tabla <code>[TBL_SONG]</code> de la base de datos <code>BDD_PoliMusic</code> mediante Entity Framework Core.</p>
+<p>La cadena de conexiÃ³n proporcionada se registrÃ³ con el mismo nombre del proyecto V3/V4 en la secciÃ³n <code>ConnectionStrings</code> de <code>appsettings.json</code> de ambos microservicios:</p>
+<pre>{
+  "ConnectionStrings": {
+    "BDD_PoliMusicConnectionString": "Server=localhost,14333;Database=BDD_PoliMusic;User Id=usr_polimusic;Password=Politecnica1;Encrypt=true;TrustServerCertificate=true;"
+  }
+}</pre>
+<p>Esquema de la tabla sobre la que se realizÃ³ el CRUD:</p>
+<pre>CREATE TABLE [TBL_SONG](
+    [ID_SONG] [int] IDENTITY(1,1) NOT NULL,
+    [SONG_NAME] [varchar](50) NOT NULL,
+    [SONG_PATH] [varchar](255) NOT NULL,
+    [PLAYS] [int] NULL,
+    CONSTRAINT [PK_TBL_SONG] PRIMARY KEY CLUSTERED ([ID_SONG] ASC)
+) ON [PRIMARY]</pre>
+<p><strong>Nota:</strong> el documento base propone separar la base en <code>BDD_PoliMusic_Song</code>; se mantuvo <code>BDD_PoliMusic</code> porque es la base real disponible en el servidor <code>localhost,14333</code>, que contiene <code>TBL_SONG</code>.</p>
+<table>
+  <tr><th>Servicio</th><th>Puerto</th><th>Swagger UI</th><th>Documento OpenAPI</th></tr>
+  <tr><td>MicroserviceSongV5</td><td>5118</td><td><code>/swagger</code></td><td><code>/openapi/v1.json</code></td></tr>
+  <tr><td>MicroserviceSongControllerV5</td><td>5274</td><td><code>/swagger</code></td><td><code>/openapi/v1.json</code></td></tr>
+</table>
+
+<h2>2. Parte 1 â€” Microservicio con Minimal API</h2>
+<h3>2.1 Prompt propio utilizado</h3>
+<pre>You are an expert Software Engineering working with C# and ASP.NET Core 10.
+
+Create a minimal Web API project named MicroserviceSongV5 inside SlnAppPoliMusic.
+
+This API must perform full CRUD operations over this SQL Server table:
+
+CREATE TABLE [TBL_SONG](
+    [ID_SONG] [int] IDENTITY(1,1) NOT NULL,
+    [SONG_NAME] [varchar](50) NOT NULL,
+    [SONG_PATH] [varchar](255) NOT NULL,
+    [PLAYS] [int] NULL,
+    CONSTRAINT [PK_TBL_SONG] PRIMARY KEY CLUSTERED ([ID_SONG] ASC)
+) ON [PRIMARY]
+
+Requirements:
+- Use the Minimal API style: a RouteGroup "/api/songs" with GET (all), GET by id, POST, PUT and DELETE.
+- Use Entity Framework Core with a SongDbContext registered with AddDbContext and UseSqlServer.
+- Map the entity to [TBL_SONG] columns ID_SONG, SONG_NAME, SONG_PATH and PLAYS explicitly.
+- Use dependency injection with an ISongService interface and its SongService implementation.
+- Add request/response DTOs under Contracts and validate the request bodies.
+- Return 201 on CREATE, 200 on READ/UPDATE, 204 on DELETE and 404 when the id does not exist.
+- Include Swagger UI at /swagger and publish the OpenAPI document at /openapi/v1.json.
+- Use the connection string: Server=localhost,14333;Database=BDD_PoliMusic;User Id=usr_polimusic;Password=Politecnica1;Encrypt=true;TrustServerCertificate=true;
+- Add inline comments explaining the key parts of the code.</pre>
+
+<h3>2.2 Estructura del proyecto</h3>
+<img src="capturas/estructura_minimal.png" alt="Estructura MicroserviceSongV5">
+<p class="caption">Figura 1. Estructura del proyecto <code>MicroserviceSongV5</code> con carpetas y subcarpetas expandidas.</p>
+<pre class="tree">MicroserviceSongV5/
+â”œâ”€â”€ Contracts/
+â”‚   â””â”€â”€ SongContracts.cs
+â”œâ”€â”€ Data/
+â”‚   â””â”€â”€ SongDbContext.cs
+â”œâ”€â”€ Endpoints/
+â”‚   â””â”€â”€ SongEndpoints.cs
+â”œâ”€â”€ Models/
+â”‚   â””â”€â”€ Song.cs
+â”œâ”€â”€ Properties/
+â”‚   â””â”€â”€ launchSettings.json
+â”œâ”€â”€ Services/
+â”‚   â”œâ”€â”€ ISongService.cs
+â”‚   â””â”€â”€ SongService.cs
+â”œâ”€â”€ appsettings.json
+â”œâ”€â”€ appsettings.Development.json
+â”œâ”€â”€ MicroserviceSongV5.csproj
+â”œâ”€â”€ MicroserviceSongV5.http
+â””â”€â”€ Program.cs</pre>
+
+<h3>2.3 Evidencia â€” Swagger UI</h3>
+<img src="capturas/swagger_minimal.png" alt="Swagger UI Minimal API">
+<p class="caption">Figura 1. DocumentaciÃ³n interactiva del microservicio Minimal API: cinco operaciones sobre <code>/api/songs</code>.</p>
+
+<div class="page-break"></div>
+<h3>2.4 Evidencia â€” Pruebas CRUD (CREATE / READ / UPDATE / DELETE)</h3>
+<p>Capturas tomadas desde Swagger UI (<em>Try it out â†’ Execute</em>) sobre <code>http://localhost:5118/swagger</code>.</p>
+<img src="capturas/operaciones/swagger/create_minimal.png" alt="CREATE Minimal API">
+<p class="caption">Figura 2. CREATE: <code>POST /api/songs</code>, respuesta HTTP 201 con el <code>ID_SONG</code> generado.</p>
+<img src="capturas/operaciones/swagger/read_minimal.png" alt="READ Minimal API">
+<p class="caption">Figura 3. READ: <code>GET /api/songs</code>, respuesta HTTP 200 con el listado.</p>
+<img src="capturas/operaciones/swagger/read-id_minimal.png" alt="READ por id Minimal API">
+<p class="caption">Figura 4. READ por id: <code>GET /api/songs/{id}</code>, respuesta HTTP 200.</p>
+<img src="capturas/operaciones/swagger/update_minimal.png" alt="UPDATE Minimal API">
+<p class="caption">Figura 5. UPDATE: <code>PUT /api/songs/{id}</code>, respuesta HTTP 200.</p>
+<img src="capturas/operaciones/swagger/delete_minimal.png" alt="DELETE Minimal API">
+<p class="caption">Figura 6. DELETE: <code>DELETE /api/songs/{id}</code>, respuesta HTTP 204.</p>
+
+<div class="page-break"></div>
+<h2>3. Parte 2 â€” Microservicio con Controllers</h2>
+<h3>3.1 Prompt propio utilizado</h3>
+<pre>You are an expert Software Engineering working with C# and ASP.NET Core 10.
+
+Create a Web API project named MicroserviceSongControllerV5 inside SlnAppPoliMusic using controllers instead of minimal API style.
+
+This API must perform full CRUD operations over this SQL Server table:
+
+CREATE TABLE [TBL_SONG](
+    [ID_SONG] [int] IDENTITY(1,1) NOT NULL,
+    [SONG_NAME] [varchar](50) NOT NULL,
+    [SONG_PATH] [varchar](255) NOT NULL,
+    [PLAYS] [int] NULL,
+    CONSTRAINT [PK_TBL_SONG] PRIMARY KEY CLUSTERED ([ID_SONG] ASC)
+) ON [PRIMARY]
+
+Requirements:
+- Scaffold with the -controllers template and add SongsController with [ApiController] and [Route("api/[controller]")].
+- Implement GET (all), GET by id, POST, PUT and DELETE with the correct HTTP status codes (200, 201, 204, 400, 404).
+- Use Entity Framework Core with a SongDbContext registered with AddDbContext and UseSqlServer.
+- Map the entity to the [TBL_SONG] columns explicitly (ID_SONG, SONG_NAME, SONG_PATH, PLAYS).
+- Register the service with AddScoped&lt;ISongService, SongService&gt;() and inject it through the controller constructor.
+- Add request/response DTOs under Contracts; DataAnnotations must generate automatic 400 responses.
+- Include Swagger UI at /swagger and publish the OpenAPI document at /openapi/v1.json.
+- Use the connection string: Server=localhost,14333;Database=BDD_PoliMusic;User Id=usr_polimusic;Password=Politecnica1;Encrypt=true;TrustServerCertificate=true;
+- Add inline comments explaining the key parts of the code.</pre>
+
+<h3>3.2 Estructura del proyecto</h3>
+<img src="capturas/estructura_controller.png" alt="Estructura MicroserviceSongControllerV5">
+<p class="caption">Figura 7. Estructura del proyecto <code>MicroserviceSongControllerV5</code> con carpetas y subcarpetas expandidas.</p>
+<pre class="tree">MicroserviceSongControllerV5/
+â”œâ”€â”€ Contracts/
+â”‚   â””â”€â”€ SongContracts.cs
+â”œâ”€â”€ Controllers/
+â”‚   â””â”€â”€ SongsController.cs
+â”œâ”€â”€ Data/
+â”‚   â””â”€â”€ SongDbContext.cs
+â”œâ”€â”€ Models/
+â”‚   â””â”€â”€ Song.cs
+â”œâ”€â”€ Properties/
+â”‚   â””â”€â”€ launchSettings.json
+â”œâ”€â”€ Services/
+â”‚   â”œâ”€â”€ ISongService.cs
+â”‚   â””â”€â”€ SongService.cs
+â”œâ”€â”€ appsettings.json
+â”œâ”€â”€ appsettings.Development.json
+â”œâ”€â”€ MicroserviceSongControllerV5.csproj
+â”œâ”€â”€ MicroserviceSongControllerV5.http
+â””â”€â”€ Program.cs</pre>
+
+<h3>3.3 Evidencia â€” Swagger UI</h3>
+<img src="capturas/swagger_controller.png" alt="Swagger UI Controllers">
+<p class="caption">Figura 3. DocumentaciÃ³n interactiva del microservicio basado en controladores.</p>
+
+<div class="page-break"></div>
+<h3>3.4 Evidencia â€” Pruebas CRUD (CREATE / READ / UPDATE / DELETE)</h3>
+<p>Capturas tomadas desde Swagger UI (<em>Try it out â†’ Execute</em>) sobre <code>http://localhost:5274/swagger</code>.</p>
+<img src="capturas/operaciones/swagger/create_controller.png" alt="CREATE Controllers">
+<p class="caption">Figura 8. CREATE: <code>POST /api/Songs</code>, respuesta HTTP 201 con el <code>ID_SONG</code> generado.</p>
+<img src="capturas/operaciones/swagger/read_controller.png" alt="READ Controllers">
+<p class="caption">Figura 9. READ: <code>GET /api/Songs</code>, respuesta HTTP 200 con el listado.</p>
+<img src="capturas/operaciones/swagger/read-id_controller.png" alt="READ por id Controllers">
+<p class="caption">Figura 10. READ por id: <code>GET /api/Songs/{id}</code>, respuesta HTTP 200.</p>
+<img src="capturas/operaciones/swagger/update_controller.png" alt="UPDATE Controllers">
+<p class="caption">Figura 11. UPDATE: <code>PUT /api/Songs/{id}</code>, respuesta HTTP 200.</p>
+<img src="capturas/operaciones/swagger/delete_controller.png" alt="DELETE Controllers">
+<p class="caption">Figura 12. DELETE: <code>DELETE /api/Songs/{id}</code>, respuesta HTTP 204.</p>
+
+<div class="page-break"></div>
+<h2>4. VerificaciÃ³n y entregable</h2>
+<p><span class="ok">CompilaciÃ³n:</span> ambos proyectos compilan con <strong>0 errores y 0 advertencias</strong> (<code>dotnet build</code>).</p>
+<p><span class="ok">Funcionalidad:</span> los cuatro verbos CRUD funcionan contra la base real <code>BDD_PoliMusic</code> en <code>localhost,14333</code>. Los registros de prueba creados durante la evidencia fueron eliminados al final de cada prueba.</p>
+<ul>
+  <li>Los dos proyectos fueron agregados a <code>SlnAppPoliMusic.slnx</code>.</li>
+  <li>El archivo <code>.zip</code> del entregable contiene Ãºnicamente el cÃ³digo fuente de <code>MicroserviceSongV5</code> y <code>MicroserviceSongControllerV5</code>, sin las carpetas <code>bin</code> y <code>obj</code>.</li>
+  <li>El control de versiones se realiza desde Source Control en VS Code (Commit &amp; Push).</li>
+</ul>
+<p><strong>RecomendaciÃ³n de seguridad:</strong> la contraseÃ±a aparece en <code>appsettings.json</code> porque asÃ­ se solicitÃ³ en el laboratorio; si el repositorio es pÃºblico, conviene migrarla a <code>dotnet user-secrets</code> o variables de entorno.</p>
+
+</body>
+</html>
+
